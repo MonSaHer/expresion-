@@ -1,0 +1,10 @@
+import csv
+
+with open("data/iav_deseq2_results.tsv") as archivo:
+    lector = csv.reader(archivo, delimiter="\t")
+
+    for fila in lector:
+        print(fila)
+        break
+        
+
