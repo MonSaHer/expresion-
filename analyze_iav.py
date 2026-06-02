@@ -1,8 +1,6 @@
 import csv
 
-significativos = 0
-sobreexpresados = 0
-subexpresados = 0
+significativos = []
 
 with open("data/iav_deseq2_results.tsv") as archivo:
     lector = csv.DictReader(archivo, delimiter="\t")
@@ -14,13 +12,17 @@ with open("data/iav_deseq2_results.tsv") as archivo:
 
         if padj < 0.05 and abs(lfc) >= 1:
 
-            significativos += 1
+            significativos.append(
+                {"gene_id": fila["gene_id"], "log2FoldChange": lfc, "padj": padj}
+            )
 
-            if lfc > 0:
-                sobreexpresados += 1
-            else:
-                subexpresados += 1
+with open("results/genes_significativos.tsv", "w", newline="") as salida:
 
-print("Genes significativos:", significativos)
-print("Sobreexpresados:", sobreexpresados)
-print("Subexpresados:", subexpresados)
+    columnas = ["gene_id", "log2FoldChange", "padj"]
+
+    escritor = csv.DictWriter(salida, fieldnames=columnas, delimiter="\t")
+
+    escritor.writeheader()
+    escritor.writerows(significativos)
+
+print("Genes significativos:", len(significativos))
